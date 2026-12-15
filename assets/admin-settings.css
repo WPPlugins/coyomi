@@ -1,0 +1,311 @@
+/* Coyomi - 設定画面.
+ *
+ * 見た目は Kukuriya の管理画面にそろえる (タブ・開閉できるパネル・右側のプレビュー・縞の表).
+ * プレビューのカレンダー自体は公開側と同じ calendar.css が描く. ここでは周りだけ.
+ */
+
+/* 見出し ------------------------------------------------------------- */
+/* WP 本体の .wp-heading-inline と同じ強さだと読み込み順で負けるので h1 まで書く. */
+.lwac-admin h1.lwac-admin__title {
+	display: flex;
+	align-items: center;
+	gap: 0.45em;
+}
+.lwac-admin .lwac-admin__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.25em;
+	height: 1.25em;
+	border-radius: 4px;
+	background: #cd310d;
+	color: #fff;
+	font-size: 1em;
+}
+
+/* タブ --------------------------------------------------------------- */
+.lwac-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 12px 0 0;
+}
+.lwac-tabs__tab {
+	padding: 12px 18px;
+	color: #1e1e1e;
+	font-size: 14px;
+	text-decoration: none;
+	box-shadow: inset 0 -2px 0 transparent;
+}
+.lwac-tabs__tab:hover {
+	color: #3858e9;
+}
+.lwac-tabs__tab:focus {
+	outline: 2px solid #3858e9;
+	outline-offset: -2px;
+	box-shadow: none;
+}
+.lwac-tabs__tab.is-active {
+	box-shadow: inset 0 -2px 0 #1e1e1e;
+}
+
+/* 箱とパネル ----------------------------------------------------------- */
+.lwac-card,
+.lwac-design__main,
+.lwac-design__side {
+	border: 1px solid #e0e0e0;
+	background: #fff;
+}
+.lwac-card {
+	max-width: 1200px;
+}
+.lwac-panel + .lwac-panel {
+	border-top: 1px solid #e0e0e0;
+}
+.lwac-panel__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px;
+	list-style: none;
+	cursor: pointer;
+	color: #1e1e1e;
+	font-size: 14px;
+	font-weight: 600;
+	/* 閉じている見出しにも淡い色を敷く. 白いままだと本文の行と地続きに見える. */
+	background: #f6f7f9;
+	/* 開いたときの左の棒と同じ位置に淡い灰色. 開閉で文字の位置がずれないように. */
+	box-shadow: inset 4px 0 0 #dcdcde;
+}
+.lwac-panel__title::-webkit-details-marker {
+	display: none;
+}
+.lwac-panel__title::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-right: 4px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg) translateY(-2px);
+	transition: transform 0.15s;
+}
+.lwac-panel__title:hover {
+	background: #eef0f2;
+}
+.lwac-panel__title:focus-visible {
+	outline: 2px solid #3858e9;
+	outline-offset: -2px;
+}
+/* 開いている見出し: 色と左の棒の両方で示す (色だけに頼らない). */
+.lwac-panel[open] > .lwac-panel__title {
+	background: #f0f6fc;
+	box-shadow: inset 4px 0 0 #3858e9;
+}
+.lwac-panel[open] > .lwac-panel__title::after {
+	transform: rotate(-135deg) translateY(-2px);
+}
+.lwac-panel__body {
+	padding: 16px 20px 20px;
+}
+.lwac-hint {
+	margin: 10px 0 0;
+	color: #757575;
+	font-size: 12px;
+}
+
+/* デザイン: 左に設定、右にプレビュー ------------------------------------- */
+.lwac-design {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(340px, 0.85fr);
+	gap: 20px;
+	align-items: start;
+	max-width: 1400px;
+}
+.lwac-design__side {
+	position: sticky;
+	top: 46px;
+}
+.lwac-design__save {
+	margin: 0;
+	padding: 16px 20px;
+	border-top: 1px solid #e0e0e0;
+}
+@media (max-width: 1100px) {
+	.lwac-design {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.lwac-design__side {
+		position: static;
+		order: -1;
+	}
+}
+
+/* プリセットのボタン (実体はラジオボタン) */
+.lwac-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 8px;
+}
+.lwac-choices--inline {
+	display: flex;
+	flex-wrap: wrap;
+}
+/* 同じ行のボタンの高さをそろえる. 枠 (body) を height: 100% で伸ばすと、管理画面の既定の
+   box-sizing (content-box) で余白と枠線のぶん (約 20px) はみ出し、下の行や説明文に重なる. */
+.lwac-choice {
+	position: relative;
+	display: flex;
+	cursor: pointer;
+}
+.lwac-choice__input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.lwac-choice__body {
+	box-sizing: border-box;
+	display: block;
+	flex: 1 1 auto;
+	padding: 9px 14px;
+	border: 1px solid #3858e9;
+	border-radius: 2px;
+	background: #fff;
+	color: #3858e9;
+}
+.lwac-choice__label {
+	display: block;
+	font-weight: 600;
+}
+.lwac-choice__desc {
+	display: block;
+	margin-top: 2px;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 1.5;
+}
+.lwac-choice:hover .lwac-choice__body {
+	background: #f0f6fc;
+}
+.lwac-choice__input:focus-visible + .lwac-choice__body {
+	outline: 2px solid #3858e9;
+	outline-offset: 2px;
+}
+.lwac-choice__input:checked + .lwac-choice__body {
+	background: #3858e9;
+	color: #fff;
+}
+.lwac-choice__input:checked + .lwac-choice__body .lwac-choice__desc {
+	color: rgba(255, 255, 255, 0.88);
+}
+
+/* 色 */
+.lwac-colors-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 14px 20px;
+	margin-top: 12px;
+}
+.lwac-color-field label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 12px;
+	font-weight: 500;
+}
+.lwac-check {
+	font-weight: 500;
+}
+
+/* プレビュー */
+.lwac-preview-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 12px;
+}
+.lwac-preview-controls label {
+	font-size: 12px;
+	font-weight: 500;
+}
+.lwac-preview-controls select {
+	max-width: 100%;
+}
+.lwac-preview {
+	padding: 24px;
+	overflow: hidden;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	/* カレンダーの影や余白が分かるように市松模様を敷く */
+	background-color: #f1f3f5;
+	background-image:
+		linear-gradient(45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+		linear-gradient(-45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.04) 75%),
+		linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.04) 75%);
+	background-size: 16px 16px;
+	background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+/* 仮想の幅のまま描き、枠に収まらないときだけ縮小する (JS が zoom を与える).
+   max-width で潰すと、レイアウト自体が変わってしまう. */
+.lwac-preview__stage {
+	margin: 0 auto;
+	padding: 16px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.lwac-preview__item[hidden] {
+	display: none;
+}
+.lwac-preview__widget-title {
+	margin: 0 0 10px;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* 表 ----------------------------------------------------------------- */
+.lwac-table {
+	width: 100%;
+	border: 1px solid #dcdcde;
+	border-collapse: collapse;
+}
+.lwac-table th,
+.lwac-table td {
+	padding: 10px 12px;
+	text-align: left;
+	vertical-align: top;
+}
+.lwac-table thead th {
+	border-bottom: 1px solid #dcdcde;
+	font-weight: 600;
+}
+.lwac-table tbody tr:nth-child(odd) {
+	background: #f6f7f7;
+}
+.lwac-table--kv th {
+	width: 38%;
+	font-weight: 400;
+}
+.lwac-table code {
+	background: rgba(0, 0, 0, 0.06);
+}
+.lwac-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	margin: 16px 0 0;
+}
+.lwac-link-button {
+	color: #3858e9;
+	font-weight: 600;
+	text-decoration: none;
+}
+.lwac-bad {
+	color: #b32d2e;
+}
+.lwac-check-result.is-ok {
+	color: #1e7e34;
+}
+.lwac-check-result.is-ng {
+	color: #b32d2e;
+}

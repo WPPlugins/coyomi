@@ -1,0 +1,575 @@
+/* Coyomi
+ *
+ * 色・角の丸み・影などはすべて --lwac-* で決まる. 値はウィジェットの style 属性で渡す
+ * (配色の定義は includes/class-lwac-skins.php だけにある). ここの値は style 属性が無いときの予備.
+ *
+ * テーマのリンク・ボタンの装飾は詳細度が高いことが多いので、見た目を決める所だけ !important で守る.
+ */
+.lwac {
+	--lwac-head-top: #cd310d;
+	--lwac-head-bottom: #b32b0c;
+	--lwac-head-text: #fff;
+	--lwac-menu-bg: #fff;
+	--lwac-menu-text: #555;
+	--lwac-weekday-bg: #fff;
+	--lwac-weekday-text: #666;
+	--lwac-day-bg: #fff;
+	--lwac-day-text: #999;
+	--lwac-post-bg: #cd310d;
+	--lwac-post-text: #fff;
+	--lwac-today-bg: #f5d6cf;
+	--lwac-today-text: #cd310d;
+	--lwac-border: #e6e6e6;
+	--lwac-mark: #f0b400;
+	--lwac-event-text: #555;
+	--lwac-bar: #cd310d;
+	--lwac-radius: 5px;
+	--lwac-cell-radius: 0;
+	--lwac-shadow: 0 3px 6px rgba(0, 0, 0, .3);
+	--lwac-post-weight: normal;
+	--lwac-line: 1px;
+	--lwac-gap: 0;
+	--lwac-nav-border: transparent;
+	/* 記事のある今日: 既定は「記事のある日」の見た目のまま (旧プラグインと同じ). 配色によっては今日の色で目立たせる */
+	--lwac-today-post-bg: var(--lwac-post-bg);
+	--lwac-today-post-text: var(--lwac-post-text);
+	--lwac-nav-h: 30px;
+	position: relative;
+	width: 100%;
+	border-radius: var(--lwac-radius) var(--lwac-radius) 0 0;
+	box-shadow: var(--lwac-shadow);
+	line-height: 1.4;
+}
+.lwac *,
+.lwac *::before,
+.lwac *::after {
+	box-sizing: border-box;
+}
+.lwac a {
+	text-decoration: none !important;
+	box-shadow: none !important;
+}
+.lwac button {
+	-webkit-appearance: none;
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	min-height: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent !important;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	cursor: pointer;
+}
+
+/* ================================================================
+ * 見出し (前後ボタン・タイトル・選択メニュー): 月・週・年
+ * ================================================================ */
+.lwac .lwac-nav {
+	display: flex;
+	height: var(--lwac-nav-h);
+	border-radius: var(--lwac-radius) var(--lwac-radius) 0 0;
+	color: var(--lwac-head-text);
+	text-shadow: -1px -1px 0 rgba(0, 0, 0, .25);
+	background: linear-gradient(to bottom, var(--lwac-head-top) 0%, var(--lwac-head-bottom) 100%);
+	/* 見出しが白や薄い色の配色では、枠がないとマス目との境目が分からない */
+	border: var(--lwac-line) solid var(--lwac-nav-border);
+	border-bottom: 0;
+}
+.lwac .lwac-nav button {
+	display: block;
+	height: var(--lwac-nav-h);
+	color: var(--lwac-head-text) !important;
+	line-height: var(--lwac-nav-h);
+	text-shadow: inherit;
+}
+.lwac .lwac-nav button:hover,
+.lwac .lwac-nav button:focus {
+	background: rgba(127, 127, 127, .15) !important;
+}
+.lwac .lwac-nav button:focus-visible {
+	outline: 2px solid var(--lwac-head-text);
+	outline-offset: -2px;
+}
+.lwac .lwac-nav button[disabled] {
+	opacity: .35;
+	cursor: default;
+	background: transparent !important;
+}
+.lwac .lwac-prev,
+.lwac .lwac-next {
+	flex: 0 0 30px;
+	width: 30px;
+	font-size: 18px;
+	text-align: center;
+}
+.lwac .lwac-prev {
+	border-radius: var(--lwac-radius) 0 0 0 !important;
+	box-shadow: -1px 0 0 rgba(0, 0, 0, .12) inset !important;
+}
+.lwac .lwac-next {
+	border-radius: 0 var(--lwac-radius) 0 0 !important;
+	box-shadow: 1px 0 0 rgba(0, 0, 0, .12) inset !important;
+}
+.lwac .lwac-head {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: center;
+}
+.lwac .lwac-title {
+	display: block;
+	height: var(--lwac-nav-h);
+	padding: 0 24px;
+	overflow: hidden;
+	color: var(--lwac-head-text) !important;
+	line-height: var(--lwac-nav-h);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.lwac a.lwac-title:hover,
+.lwac a.lwac-title:focus {
+	text-decoration: underline !important;
+}
+.lwac .lwac-nav .lwac-toggle {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 24px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	text-align: center;
+}
+.lwac .lwac-menu {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 99;
+	width: 100%;
+	max-height: calc(var(--lwac-nav-h) * 10);
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+	border-radius: var(--lwac-radius);
+	box-shadow: 0 0 10px rgba(0, 0, 0, .4);
+	background: var(--lwac-menu-bg);
+	text-shadow: none;
+}
+.lwac .lwac-menu[hidden] {
+	display: none;
+}
+.lwac .lwac-menu li {
+	display: block;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.lwac .lwac-nav .lwac-menu button {
+	width: 100%;
+	color: var(--lwac-menu-text) !important;
+	text-align: center;
+	text-shadow: none;
+}
+.lwac .lwac-nav .lwac-menu button:hover,
+.lwac .lwac-nav .lwac-menu button:focus,
+.lwac .lwac-nav .lwac-menu button.lwac-selected {
+	color: var(--lwac-head-text) !important;
+	background: linear-gradient(to bottom, var(--lwac-head-top) 0%, var(--lwac-head-bottom) 100%) !important;
+}
+
+/* ================================================================
+ * 日のマス (月・週・ツリーで共通)
+ * ================================================================ */
+.lwac .lwac-day {
+	position: relative;
+	display: block;
+	min-width: 0;
+	padding: 8px 0;
+	overflow: hidden;
+	border-radius: var(--lwac-cell-radius);
+	background-color: var(--lwac-day-bg);
+	color: var(--lwac-day-text);
+	line-height: 1.4em;
+	text-align: center;
+}
+.lwac .lwac-today {
+	font-weight: bold;
+	color: var(--lwac-today-text);
+	background-color: var(--lwac-today-bg);
+}
+.lwac .lwac-has-posts {
+	padding: 0;
+	background-color: var(--lwac-post-bg);
+}
+.lwac .lwac-has-posts a {
+	display: block;
+	padding: 8px 0;
+	border-radius: var(--lwac-cell-radius);
+	color: var(--lwac-post-text) !important;
+	background-color: var(--lwac-post-bg);
+	font-weight: var(--lwac-post-weight);
+}
+/* 日のマスだけ (年のタイルは下の .lwac-mtile.lwac-today で今日の色にする) */
+.lwac .lwac-day.lwac-has-posts.lwac-today,
+.lwac .lwac-day.lwac-has-posts.lwac-today a {
+	background-color: var(--lwac-today-post-bg);
+	color: var(--lwac-today-post-text) !important;
+	font-weight: bold;
+}
+.lwac .lwac-has-posts a:hover,
+.lwac .lwac-has-posts a:focus {
+	background-color: rgba(127, 127, 127, .2);
+}
+.lwac .lwac-marks {
+	position: absolute;
+	right: 0;
+	bottom: 2px;
+	left: 0;
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	pointer-events: none;
+}
+.lwac .lwac-mark {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	border: 1px solid var(--lwac-day-bg);
+	border-radius: 50%;
+	background: var(--lwac-mark);
+	font-style: normal;
+}
+
+/* ================================================================
+ * レイアウト: 月
+ * ================================================================ */
+.lwac .lwac-weekdays,
+.lwac .lwac-grid,
+.lwac .lwac-weekrow {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: var(--lwac-gap);
+	border-right: var(--lwac-line) solid var(--lwac-border);
+	border-left: var(--lwac-line) solid var(--lwac-border);
+	background: var(--lwac-day-bg);
+}
+.lwac .lwac-weekdays {
+	padding: 0 var(--lwac-gap);
+	background: var(--lwac-weekday-bg);
+}
+.lwac .lwac-weekdays span {
+	padding: 8px 0;
+	color: var(--lwac-weekday-text);
+	font-size: 76%;
+	line-height: 1.4em;
+	text-align: center;
+	text-transform: uppercase;
+}
+.lwac .lwac-grid,
+.lwac .lwac-weekrow {
+	padding: var(--lwac-gap);
+	border-top: var(--lwac-line) solid var(--lwac-border);
+}
+.lwac .lwac-grid .lwac-day,
+.lwac .lwac-weekrow .lwac-day {
+	border-right: var(--lwac-line) solid var(--lwac-border);
+	border-bottom: var(--lwac-line) solid var(--lwac-border);
+}
+.lwac .lwac-grid .lwac-day:nth-child(7n),
+.lwac .lwac-weekrow .lwac-day:nth-child(7n) {
+	border-right: 0;
+}
+.lwac .lwac-empty {
+	background: none;
+}
+.lwac .lwac-empty::before {
+	content: "\00a0";
+}
+
+/* ================================================================
+ * レイアウト: 週 (1 週間を横 1 列に. 曜日を各マスに添える)
+ * ================================================================ */
+.lwac-layout-week .lwac-day {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	padding: 6px 0 10px;
+}
+.lwac-layout-week .lwac-has-posts a,
+.lwac-layout-week .lwac-num {
+	display: block;
+	padding: 0;
+	font-size: 1.2em;
+	line-height: 1.5;
+	background: none;
+}
+.lwac-layout-week .lwac-wd {
+	display: block;
+	font-size: 70%;
+	font-weight: normal;
+	line-height: 1.5;
+	opacity: .8;
+}
+/* 月の初日にだけ出す月名. 曜日に重ねず、日付の下に置く (狭い幅で文字が重なるため) */
+.lwac-layout-week .lwac-mon {
+	order: 3;
+	font-size: 60%;
+	font-weight: normal;
+	line-height: 1.2;
+	opacity: .8;
+}
+.lwac-layout-week .lwac-has-posts {
+	color: var(--lwac-post-text);
+}
+
+/* ================================================================
+ * レイアウト: 年 (12 か月のタイル. 記事のあった日の割合をバーで)
+ * ================================================================ */
+.lwac .lwac-yeargrid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--lwac-gap);
+	padding: var(--lwac-gap);
+	border: var(--lwac-line) solid var(--lwac-border);
+	border-bottom: 0;
+	background: var(--lwac-day-bg);
+}
+.lwac .lwac-mtile {
+	position: relative;
+	display: block;
+	border-right: var(--lwac-line) solid var(--lwac-border);
+	border-bottom: var(--lwac-line) solid var(--lwac-border);
+	border-radius: var(--lwac-cell-radius);
+	background: var(--lwac-day-bg);
+	color: var(--lwac-day-text);
+	text-align: center;
+}
+.lwac .lwac-mtile.lwac-has-posts {
+	padding: 0;
+	background: var(--lwac-day-bg);
+}
+.lwac .lwac-mtile:nth-child(4n) {
+	border-right: 0;
+}
+.lwac .lwac-mtile > a {
+	display: block;
+	padding: 10px 8px 12px;
+	border-radius: var(--lwac-cell-radius);
+	background: none;
+	color: var(--lwac-event-text) !important;
+	font-weight: var(--lwac-post-weight);
+}
+.lwac .lwac-mtile:not(.lwac-has-posts) {
+	padding: 10px 8px 12px;
+}
+.lwac .lwac-mtile > a:hover,
+.lwac .lwac-mtile > a:focus {
+	background: var(--lwac-today-bg);
+}
+.lwac .lwac-mtile.lwac-today {
+	background: var(--lwac-today-bg);
+	color: var(--lwac-today-text);
+	font-weight: bold;
+}
+.lwac .lwac-mtile.lwac-today > a {
+	color: var(--lwac-today-text) !important;
+}
+.lwac .lwac-mname {
+	display: block;
+}
+.lwac .lwac-bar {
+	display: block;
+	height: 4px;
+	margin-top: 6px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: rgba(127, 127, 127, .18);
+}
+.lwac .lwac-bar i {
+	display: block;
+	height: 100%;
+	background: var(--lwac-bar);
+}
+
+/* ================================================================
+ * レイアウト: ドロップダウン・ツリー (見出しなし. 全体を 1 つの箱に)
+ * ================================================================ */
+.lwac-layout-dropdown,
+.lwac-layout-list {
+	border-radius: var(--lwac-radius);
+	background: var(--lwac-day-bg);
+}
+.lwac-layout-dropdown .lwac-body,
+.lwac-layout-list .lwac-body {
+	padding: 10px;
+	border: var(--lwac-line) solid var(--lwac-border);
+	border-radius: var(--lwac-radius);
+	color: var(--lwac-event-text);
+}
+.lwac-layout-dropdown .lwac-events,
+.lwac-layout-list .lwac-events {
+	border-radius: 0 0 var(--lwac-radius) var(--lwac-radius);
+}
+.lwac .lwac-selects {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.lwac .lwac-selects select {
+	flex: 1 1 8em;
+	min-width: 0;
+	max-width: 100%;
+	margin: 0;
+}
+.lwac .lwac-month-link {
+	display: inline-block;
+	margin-top: 8px;
+	color: var(--lwac-event-text) !important;
+	font-size: 13px;
+	text-decoration: underline !important;
+}
+.lwac .lwac-month-link:hover,
+.lwac .lwac-month-link:focus {
+	text-decoration: none !important;
+}
+.lwac .lwac-tree,
+.lwac .lwac-tree ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.lwac .lwac-tree li {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.lwac .lwac-tree ul {
+	padding-left: 1.1em;
+}
+.lwac .lwac-tree-toggle {
+	display: block;
+	width: 100%;
+	padding: 4px 0 !important;
+	color: var(--lwac-event-text) !important;
+	text-align: left;
+}
+.lwac .lwac-tree-year > .lwac-tree-toggle {
+	font-weight: bold;
+}
+.lwac .lwac-tree-toggle::before {
+	content: "";
+	display: inline-block;
+	width: 0;
+	height: 0;
+	margin: 0 .5em .1em 0;
+	border-top: 4px solid transparent;
+	border-bottom: 4px solid transparent;
+	border-left: 6px solid currentColor;
+	transition: transform .15s;
+	vertical-align: middle;
+}
+.lwac .lwac-tree-toggle[aria-expanded="true"]::before {
+	transform: rotate(90deg);
+}
+.lwac .lwac-tree-toggle:hover,
+.lwac .lwac-tree-toggle:focus {
+	color: var(--lwac-today-text) !important;
+}
+.lwac .lwac-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 0 8px 1.1em;
+}
+.lwac .lwac-chips .lwac-day {
+	flex: 0 0 auto;
+	min-width: 2.1em;
+	padding: 2px 4px 4px;
+	border: 1px solid var(--lwac-border);
+	border-radius: 4px;
+	font-size: 13px;
+}
+.lwac .lwac-chips .lwac-has-posts {
+	padding: 0;
+	border-color: var(--lwac-post-bg);
+}
+.lwac .lwac-chips .lwac-has-posts a {
+	padding: 2px 4px 4px;
+	border-radius: 3px;
+}
+.lwac .lwac-chips .lwac-month-link {
+	margin: 0 0 0 4px;
+}
+
+/* ================================================================
+ * 予定 (セール等) の一覧
+ * ================================================================ */
+.lwac .lwac-events {
+	margin: 0;
+	padding: 6px 8px;
+	list-style: none;
+	border: var(--lwac-line) solid var(--lwac-border);
+	border-top: 0;
+	background: var(--lwac-day-bg);
+	color: var(--lwac-event-text);
+	font-size: 13px;
+}
+.lwac .lwac-events:empty {
+	display: none;
+}
+.lwac .lwac-events li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 2px 0;
+	list-style: none;
+}
+.lwac .lwac-events .lwac-mark {
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	border: 0;
+}
+.lwac .lwac-event-date {
+	flex: 0 0 auto;
+	color: var(--lwac-weekday-text);
+}
+.lwac .lwac-events li > a,
+.lwac .lwac-events li > span:not(.lwac-event-date):not(.lwac-event-state) {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* 開催中・終了 (状態は calendar.js がブラウザの今日で決め直す) */
+.lwac .lwac-event-state {
+	flex: 0 0 auto;
+	margin-left: auto;
+	padding: 0 6px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: 11px;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+.lwac .lwac-event-now .lwac-event-state {
+	border-color: var(--lwac-post-text);
+	background: var(--lwac-post-bg);
+	color: var(--lwac-post-text);
+}
+.lwac .lwac-event-past {
+	opacity: .6;
+}
+.lwac .lwac-events a {
+	color: var(--lwac-event-text) !important;
+	text-decoration: underline !important;
+}
+.lwac .lwac-events a:hover,
+.lwac .lwac-events a:focus {
+	text-decoration: none !important;
+}
